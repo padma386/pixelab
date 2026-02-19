@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description"
+        content="Pixelab – AI-powered image editor. Add text, apply filters, and transform your photos with Gemini AI." />
+    <title>Pixelab – AI Image Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ── Header ── -->
+        <header class="app-header">
+            <div class="logo">
+                <div class="logo-icon pulse">✦</div>
+                <span class="logo-text">Pixelab</span>
+            </div>
+            <div class="header-right">
+                <div id="user-section">
+                    <button class="btn-signin" id="btn-signin">Sign In</button>
+                    <div id="user-profile" style="display:none">
+                        <div class="user-avatar" id="user-avatar">JD</div>
+                        <span class="user-name" id="user-name">User</span>
+                        <div class="user-dropdown" id="user-dropdown">
+                            <button class="dropdown-item" id="btn-logout"><span>🚪</span> Sign Out</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="btn-undo" title="Undo" style="display:none">↩</button>
+                    <button class="icon-btn" id="btn-new" title="New Image" style="display:none">🖼</button>
+                    <button class="icon-btn" id="btn-info" title="About">✦</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── Main Content ── -->
+        <div class="main-content">
+
+            <!-- Upload Screen -->
+            <div id="upload-screen" class="fade-in">
+                <div class="upload-hero">
+                    <h1>Edit Photos with AI ✨</h1>
+                    <p>Add text, apply stunning filters, and transform your images using the power of Gemini AI.</p>
+                </div>
+
+                <div class="upload-zone" id="upload-zone">
+                    <span class="upload-icon">🎨</span>
+                    <h3>Drop your image here</h3>
+                    <p>Supports JPG, PNG, WebP, GIF</p>
+                    <button class="btn-primary" id="btn-upload-trigger">
+                        <span>📁</span> Choose Image
+                    </button>
+                    <input type="file" id="file-input" accept="image/*" style="display:none" />
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="icon">✍️</div>
+                        <h4>Text Overlay</h4>
+                        <p>Add styled text with fonts, colors & effects</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">🎨</div>
+                        <h4>30+ Filters</h4>
+                        <p>Artistic, vintage, color grading & more</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">🤖</div>
+                        <h4>Gemini AI</h4>
+                        <p>Smart captions & filter suggestions</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">✂️</div>
+                        <h4>BG Removal</h4>
+                        <p>Remove backgrounds with one tap</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Screen -->
+            <div id="editor-screen">
+
+                <!-- History bar -->
+                <div class="history-bar">
+                    <div class="history-actions">
+                        <button class="history-btn" id="undo-btn" disabled>↩ Undo</button>
+                        <button class="history-btn" id="redo-btn" disabled>↪ Redo</button>
+                        <button class="history-btn" id="reset-btn">⟳ Reset</button>
+                    </div>
+                    <span class="image-info" id="image-info">Ready</span>
+                </div>
+
+                <!-- Canvas -->
+                <div class="canvas-container">
+                    <img id="editor-canvas" alt="Editing canvas" />
+                    <div class="loading-overlay" id="loading-overlay">
+                        <div class="spinner"></div>
+                        <span class="loading-text" id="loading-text">Processing…</span>
+                    </div>
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" id="zoom-fit" title="Fit">⊡</button>
+                    </div>
+                </div>
+
+                <!-- Bottom Toolbar -->
+                <nav class="bottom-toolbar">
+                    <button class="tool-tab active" id="tab-text" data-panel="text-panel">
+                        <span class="tab-icon">✍️</span>
+                        <span class="tab-label">Text</span>
+                    </button>
+                    <button class="tool-tab" id="tab-filters" data-panel="filters-panel">
+                        <span class="tab-icon">🎨</span>
+                        <span class="tab-label">Filters</span>
+                    </button>
+                    <button class="tool-tab" id="tab-ai" data-panel="ai-panel">
+                        <span class="tab-icon">🤖</span>
+                        <span class="tab-label">AI</span>
+                    </button>
+                    <button class="tool-tab" id="tab-export" data-panel="export-panel">
+                        <span class="tab-icon">💾</span>
+                        <span class="tab-label">Export</span>
+                    </button>
+                </nav>
+
+                <!-- Sheet Backdrop -->
+                <div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+                <!-- ── Text Panel ── -->
+                <div class="bottom-sheet" id="text-panel">
+                    <div class="sheet-handle"></div>
+                    <div class="sheet-header">
+                        <span class="sheet-title">✍️ Add Text</span>
+                        <button class="sheet-close" id="close-text">✕</button>
+                    </div>
+                    <div class="sheet-body">
+                        <div class="form-group">
+                            <label class="form-label">Text Content</label>
+                            <textarea class="form-input" id="text-content" rows="2" placeholder="Type your text here…"
+                                style="resize:none;line-height:1.5"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Font Size</label>
+                                <div class="range-group">
+                                    <input type="range" class="range-input" id="text-size" min="12" max="200"
+                                        value="48" />
+                                    <span class="range-value" id="text-size-val">48</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Opacity</label>
+                                <div class="range-group">
+                                    <input type="range" class="range-input" id="text-opacity" min="0" max="100"
+                                        value="100" />
+                                    <span class="range-value" id="text-opacity-val">100%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Rotation</label>
+                            <div class="range-group">
+                                <input type="range" class="range-input" id="text-rotation" min="-180" max="180"
+                                    value="0" />
+                                <span class="range-value" id="text-rotation-val">0°</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Text Color</label>
+                            <div class="color-row">
+                                <div class="color-swatch active" style="background:#FFFFFF" data-color="#FFFFFF"></div>
+                                <div class="color-swatch" style="background:#000000" data-color="#000000"></div>
+                                <div class="color-swatch" style="background:#FF3B30" data-color="#FF3B30"></div>
+                                <div class="color-swatch" style="background:#FF9500" data-color="#FF9500"></div>
+                                <div class="color-swatch" style="background:#FFCC00" data-color="#FFCC00"></div>
+                                <div class="color-swatch" style="background:#34C759" data-color="#34C759"></div>
+                                <div class="color-swatch" style="background:#007AFF" data-color="#007AFF"></div>
+                                <div class="color-swatch" style="background:#AF52DE" data-color="#AF52DE"></div>
+                                <div class="color-swatch" style="background:#FF2D55" data-color="#FF2D55"></div>
+                                <input type="color" class="color-picker-input" id="text-color-custom" value="#FFFFFF"
+                                    title="Custom color" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Position</label>
+                            <div class="form-row-3">
+                                <button class="toggle-btn" data-pos="0.05,0.05">↖ Top L</button>
+                                <button class="toggle-btn" data-pos="0.3,0.05">↑ Top C</button>
+                                <button class="toggle-btn" data-pos="0.6,0.05">↗ Top R</button>
+                                <button class="toggle-btn" data-pos="0.05,0.45">← Mid L</button>
+                                <button class="toggle-btn active" data-pos="0.3,0.45">· Center</button>
+                                <button class="toggle-btn" data-pos="0.6,0.45">→ Mid R</button>
+                                <button class="toggle-btn" data-pos="0.05,0.8">↙ Bot L</button>
+                                <button class="toggle-btn" data-pos="0.3,0.8">↓ Bot C</button>
+                                <button class="toggle-btn" data-pos="0.6,0.8">↘ Bot R</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Style</label>
+                            <div class="toggle-row">
+                                <button class="toggle-btn" id="toggle-shadow">💫 Shadow</button>
+                                <button class="toggle-btn" id="toggle-stroke">⬜ Outline</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Stroke Width</label>
+                            <div class="range-group">
+                                <input type="range" class="range-input" id="stroke-width" min="0" max="10" value="0" />
+                                <span class="range-value" id="stroke-width-val">0</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-apply" id="apply-text-btn">✦ Apply Text</button>
+                    </div>
+                </div>
+
+                <!-- ── Filters Panel ── -->
+                <div class="bottom-sheet" id="filters-panel">
+                    <div class="sheet-handle"></div>
+                    <div class="sheet-header">
+                        <span class="sheet-title">🎨 Filters</span>
+                        <button class="sheet-close" id="close-filters">✕</button>
+                    </div>
+                    <div class="sheet-body">
+                        <div class="filter-categories" id="filter-categories">
+                            <button class="cat-btn active" data-cat="All">All</button>
+                            <button class="cat-btn" data-cat="Basic">Basic</button>
+                            <button class="cat-btn" data-cat="Adjust">Adjust</button>
+                            <button class="cat-btn" data-cat="Blur">Blur</button>
+                            <button class="cat-btn" data-cat="Artistic">Artistic</button>
+                            <button class="cat-btn" data-cat="Vintage">Vintage</button>
+                            <button class="cat-btn" data-cat="Color">Color</button>
+                            <button class="cat-btn" data-cat="Special">Special</button>
+                        </div>
+
+                        <div class="filters-grid" id="filters-grid">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <div class="intensity-section">
+                            <label class="form-label">Intensity</label>
+                            <div class="range-group">
+                                <input type="range" class="range-input" id="filter-intensity" min="1" max="100"
+                                    value="80" />
+                                <span class="range-value" id="filter-intensity-val">80%</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-apply" id="apply-filter-btn">✦ Apply Filter</button>
+                    </div>
+                </div>
+
+                <!-- ── AI Panel ── -->
+                <div class="bottom-sheet" id="ai-panel">
+                    <div class="sheet-handle"></div>
+                    <div class="sheet-header">
+                        <span class="sheet-title">🤖 Gemini AI</span>
+                        <button class="sheet-close" id="close-ai">✕</button>
+                    </div>
+                    <div class="sheet-body">
+
+                        <!-- Analyze -->
+                        <div class="form-group">
+                            <label class="form-label">Smart Analysis</label>
+                            <button class="btn-apply" id="btn-analyze"
+                                style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">
+                                🔍 Analyze Image with Gemini
+                            </button>
+                        </div>
+
+                        <!-- Analysis result -->
+                        <div id="analysis-result" style="display:none;margin-bottom:16px">
+                            <div
+                                style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px">
+                                <div
+                                    style="font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px">
+                                    Description</div>
+                                <div id="ai-description"
+                                    style="font-size:14px;line-height:1.6;color:var(--text-primary)"></div>
+                            </div>
+                            <div
+                                style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px">
+                                <div
+                                    style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px">
+                                    Suggested Filters</div>
+                                <div id="ai-filters" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+                            </div>
+                            <div
+                                style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px">
+                                <div
+                                    style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px">
+                                    Text Ideas</div>
+                                <div id="ai-texts" style="display:flex;flex-direction:column;gap:8px"></div>
+                            </div>
+                        </div>
+
+                        <!-- Caption Generator -->
+                        <div class="form-group">
+                            <label class="form-label">AI Caption Generator</label>
+                            <div class="toggle-row" id="caption-style-row" style="margin-bottom:10px">
+                                <button class="toggle-btn active" data-style="creative">✨ Creative</button>
+                                <button class="toggle-btn" data-style="motivational">💪 Motivate</button>
+                                <button class="toggle-btn" data-style="funny">😂 Funny</button>
+                                <button class="toggle-btn" data-style="minimal">· Minimal</button>
+                                <button class="toggle-btn" data-style="hashtag"># Tags</button>
+                            </div>
+                            <button class="btn-apply" id="btn-caption"
+                                style="background:linear-gradient(135deg,#ec4899,#f43f5e)">
+                                ✨ Generate Caption
+                            </button>
+                        </div>
+
+                        <div id="caption-result" style="display:none;margin-bottom:16px">
+                            <div
+                                style="background:var(--bg-card);border:1px solid var(--accent);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+                                <span id="caption-text"
+                                    style="font-size:15px;font-weight:600;color:var(--text-primary);flex:1;line-height:1.5"></span>
+                                <button id="use-caption-btn"
+                                    style="padding:8px 14px;background:var(--accent);border:none;border-radius:8px;color:white;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">Use
+                                    →</button>
+                            </div>
+                        </div>
+
+                        <!-- AI Tools -->
+                        <label class="form-label" style="margin-bottom:10px;display:block">AI Tools</label>
+                        <div class="ai-tools-grid">
+                            <div class="ai-tool-card" id="btn-remove-bg">
+                                <span class="ai-icon">✂️</span>
+                                <h4>Remove BG</h4>
+                                <p>Erase background automatically</p>
+                            </div>
+                            <div class="ai-tool-card" id="btn-detect-text">
+                                <span class="ai-icon">🔤</span>
+                                <h4>Detect Text</h4>
+                                <p>Find text regions in image</p>
+                            </div>
+                        </div>
+
+                        <!-- Mood filter suggestion -->
+                        <div class="form-group" style="margin-top:8px">
+                            <label class="form-label">Filter by Mood</label>
+                            <div style="display:flex;gap:8px">
+                                <input type="text" class="form-input" id="mood-input"
+                                    placeholder="e.g. dreamy, cinematic, dark…" style="flex:1" />
+                                <button id="btn-mood"
+                                    style="padding:12px 16px;background:var(--accent);border:none;border-radius:10px;color:white;font-size:14px;cursor:pointer;font-weight:700;white-space:nowrap">→</button>
+                            </div>
+                        </div>
+                        <div id="mood-result" style="display:none;margin-top:8px">
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Suggested filters:
+                            </div>
+                            <div id="mood-filters" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ── Export Panel ── -->
+                <div class="bottom-sheet" id="export-panel">
+                    <div class="sheet-handle"></div>
+                    <div class="sheet-header">
+                        <span class="sheet-title">💾 Export</span>
+                        <button class="sheet-close" id="close-export">✕</button>
+                    </div>
+                    <div class="sheet-body">
+                        <div class="export-preview">
+                            <img id="export-preview-img" alt="Preview" />
+                        </div>
+
+                        <label class="form-label">Format</label>
+                        <div class="format-grid" style="margin-bottom:20px">
+                            <button class="format-btn active" data-fmt="png">PNG</button>
+                            <button class="format-btn" data-fmt="jpg">JPG</button>
+                            <button class="format-btn" data-fmt="webp">WebP</button>
+                        </div>
+
+                        <button class="btn-download" id="btn-download">
+                            <span>⬇️</span> Download Image
+                        </button>
+                    </div>
+                </div>
+
+            </div><!-- /editor-screen -->
+        </div><!-- /main-content -->
+
+        <!-- ── Login Modal ── -->
+        <div class="modal-overlay" id="login-modal">
+            <div class="login-card-container fade-up">
+                <button class="modal-close-new" id="close-login">✕</button>
+
+                <!-- Left Panel (Dark) -->
+                <div class="login-left-panel">
+                    <h3>Welcome to Pixelab</h3>
+                    <ul class="feature-list">
+                        <li><span>✓</span> One-step Login, Across devices access</li>
+                        <li><span>✓</span> Easy-to-use Image Text Editing features</li>
+                        <li><span>✓</span> User-friendly interface for beginners</li>
+                        <li><span>✓</span> Secure and reliable data protection</li>
+                        <li><span>✓</span> Works on both mobile and desktop browsers</li>
+                    </ul>
+                </div>
+
+                <!-- Right Panel (White) -->
+                <div class="login-right-panel">
+                    <div class="tab-header">
+                        <span class="active">Log in</span>
+                    </div>
+
+                    <div class="login-form">
+                        <div class="floating-label-input">
+                            <input type="email" id="login-email" placeholder=" " />
+                            <label for="login-email">Email</label>
+                            <div class="input-icon">✉</div>
+                        </div>
+
+                        <div class="floating-label-input">
+                            <input type="text" id="login-code" placeholder=" " />
+                            <label for="login-code">Verification Code</label>
+                            <button class="btn-send-code" id="btn-send-code">Send Code</button>
+                        </div>
+
+                        <button class="btn-login-submit" id="btn-email-login">Log in</button>
+
+                        <div class="google-signin-wrapper">
+                            <div class="google-signin-btn" id="btn-google-login">
+                                <div class="google-user-info">
+                                    <img src="https://ui-avatars.com/api/?name=User&background=random" alt="User"
+                                        class="google-avatar-mini" id="mini-avatar" />
+                                    <div class="google-text-info">
+                                        <span class="title">Sign in as user</span>
+                                        <span class="email">user@gmail.com</span>
+                                    </div>
+                                </div>
+                                <svg width="20" height="20" viewBox="0 0 24 24">
+                                    <path
+                                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                        fill="#4285F4" />
+                                    <path
+                                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                        fill="#34A853" />
+                                    <path
+                                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                                        fill="#FBBC05" />
+                                    <path
+                                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                        fill="#EA4335" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- /app -->
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
