@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="manifest" href="/static/manifest.json" />
 </head>
 
 <body>
@@ -35,6 +36,7 @@
                     </div>
                 </div>
                 <div class="header-actions">
+                    <button class="nav-link-btn" id="btn-pricing-nav">Pricing</button>
                     <button class="icon-btn" id="btn-undo" title="Undo" style="display:none">↩</button>
                     <button class="icon-btn" id="btn-new" title="New Image" style="display:none">🖼</button>
                     <button class="icon-btn" id="btn-info" title="About">✦</button>
@@ -84,6 +86,54 @@
                         <p>Remove backgrounds with one tap</p>
                     </div>
                 </div>
+
+                <!-- Pricing Section -->
+                <section class="pricing-section" id="pricing-section">
+                    <div class="pricing-header">
+                        <h2>Choose Your Plan</h2>
+                        <p>Unlock premium AI features and transform your workflow.</p>
+                    </div>
+                    <div class="pricing-grid">
+                        <!-- Free -->
+                        <div class="pricing-card">
+                            <div class="p-name">Basic</div>
+                            <div class="p-price">$0<span>/mo</span></div>
+                            <ul class="p-features">
+                                <li><span>✓</span> Standard Filters</li>
+                                <li><span>✓</span> Basic Text Overlay</li>
+                                <li><span>✓</span> 5 AI Captions / day</li>
+                                <li><span>✗</span> High-Res Export</li>
+                            </ul>
+                            <button class="btn-plan">Get Started</button>
+                        </div>
+                        <!-- Pro -->
+                        <div class="pricing-card premium">
+                            <div class="badge-pop">Popular</div>
+                            <div class="p-name">Pro Pixel</div>
+                            <div class="p-price">$9.99<span>/mo</span></div>
+                            <ul class="p-features">
+                                <li><span>✓</span> 30+ Premium Filters</li>
+                                <li><span>✓</span> 4K Ultra-HD Export</li>
+                                <li><span>✓</span> Unlimited AI Analysis</li>
+                                <li><span>✓</span> Background Removal</li>
+                                <li><span>✓</span> No Watermark</li>
+                            </ul>
+                            <button class="btn-plan">Upgrade to Pro</button>
+                        </div>
+                        <!-- Studio -->
+                        <div class="pricing-card">
+                            <div class="p-name">Studio</div>
+                            <div class="p-price">$49<span>/mo</span></div>
+                            <ul class="p-features">
+                                <li><span>✓</span> All Pro Features</li>
+                                <li><span>✓</span> Priority AI Processing</li>
+                                <li><span>✓</span> Custom Brand Assets</li>
+                                <li><span>✓</span> 24/7 Priority Support</li>
+                            </ul>
+                            <button class="btn-plan">Contact Sales</button>
+                        </div>
+                    </div>
+                </section>
             </div>
 
             <!-- Editor Screen -->

@@ -36,8 +36,9 @@ const btnSignin = document.getElementById('btn-signin');
 const userProfile = document.getElementById('user-profile');
 const userDropdown = document.getElementById('user-dropdown');
 const btnLogout = document.getElementById('btn-logout');
-const userName = document.getElementById('user-name');
 const userAvatar = document.getElementById('user-avatar');
+const btnPricingNav = document.getElementById('btn-pricing-nav');
+const pricingSection = document.getElementById('pricing-section');
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function toast(msg, type = 'info') {
@@ -609,6 +610,14 @@ document.getElementById('btn-info').addEventListener('click', () => {
     toast('Pixelab v1.0 – Powered by Gemini AI ✦', 'info');
 });
 
+if (btnPricingNav) {
+    btnPricingNav.addEventListener('click', () => {
+        if (pricingSection) {
+            pricingSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+}
+
 // ── Auth Logic ────────────────────────────────────────────────────────────────
 function updateAuthUI() {
     if (state.user) {
@@ -703,4 +712,13 @@ const savedUser = localStorage.getItem('pixelab_user');
 if (savedUser) {
     state.user = JSON.parse(savedUser);
     updateAuthUI();
+}
+
+// Register Service Worker for PWA
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/static/sw.js')
+            .then(reg => console.log('SW Registered', reg))
+            .catch(err => console.log('SW Registration failed', err));
+    });
 }
